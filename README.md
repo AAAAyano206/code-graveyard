@@ -9,6 +9,7 @@
 越老的坟越靠前，最老的那条封为「镇墓之宝」。
 
 [![test](https://github.com/AAAAyano206/code-graveyard/actions/workflows/test.yml/badge.svg)](https://github.com/AAAAyano206/code-graveyard/actions/workflows/test.yml)
+[![release](https://img.shields.io/github/v/release/AAAAyano206/code-graveyard?label=release&color=ff69b4)](https://github.com/AAAAyano206/code-graveyard/releases)
 [![graveyard card](https://github.com/AAAAyano206/code-graveyard/actions/workflows/graveyard-card.yml/badge.svg)](https://github.com/AAAAyano206/code-graveyard/actions/workflows/graveyard-card.yml)
 
 ![graveyard card](graveyard.svg)
