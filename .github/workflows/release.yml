@@ -4,25 +4,36 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要发布或重发的 tag（比如 v0.1.0）"
+        required: true
+        type: string
 
 permissions:
   contents: write
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Check tag matches version
         run: |
-          tag="${GITHUB_REF_NAME#v}"
+          tag="${RELEASE_TAG#v}"
           pkg=$(python -c "import tomllib, pathlib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['version'])")
           echo "tag=$tag package=$pkg"
           if [ "$tag" != "$pkg" ]; then
-            echo "::error::tag $GITHUB_REF_NAME 和 pyproject 里的版本 $pkg 不一致"
+            echo "::error::tag $RELEASE_TAG 和 pyproject 里的版本 $pkg 不一致"
             exit 1
           fi
       - name: Test
@@ -37,7 +48,7 @@ jobs:
           python -m build
       - name: Take notes from CHANGELOG
         run: |
-          ver="${GITHUB_REF_NAME#v}"
+          ver="${RELEASE_TAG#v}"
           awk -v ver="$ver" '
             /^## / {
               if (found) exit
@@ -52,6 +63,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: ${{ github.event.repository.name }} ${{ github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ github.event.repository.name }} ${{ env.RELEASE_TAG }}
           body_path: release_notes.md
           files: dist/*
