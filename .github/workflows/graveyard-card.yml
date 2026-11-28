@@ -1,0 +1,44 @@
+name: graveyard card
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: graveyard-card
+  cancel-in-progress: true
+
+jobs:
+  card:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装
+        run: pip install .
+
+      - name: 重新扫一遍墓园
+        run: graveyard card -o graveyard.svg
+
+      - name: 有变化就提交
+        run: |
+          if git diff --quiet -- graveyard.svg .graveyard/graveyard.json; then
+            echo "墓园没变，跳过"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add graveyard.svg .graveyard/graveyard.json
+          git commit -m "chore: update graveyard card [skip ci]"
+          git push

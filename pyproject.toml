@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "code-graveyard"
+version = "0.1.0"
+description = "把仓库里睡着的 TODO 排成一片墓园 🪦"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "ayano" }]
+keywords = ["git", "todo", "cli", "fun", "funeral"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Version Control :: Git",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/AAAAyano206/code-graveyard"
+Repository = "https://github.com/AAAAyano206/code-graveyard"
+
+[project.scripts]
+graveyard = "graveyard.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["graveyard"]
