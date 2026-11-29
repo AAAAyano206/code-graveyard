@@ -23,3 +23,8 @@ jobs:
           pip install -e . pytest
       - name: 测试
         run: pytest -q
+
+      - name: README quality (readme-doctor)
+        run: |
+          python -m pip install "git+https://github.com/AAAAyano206/readme-doctor@v0.1.0"
+          readme-doctor . --min-score 75
